@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>S'évader</title>
 <meta name="claude:search" content="S'évader, planificateur de séjour en ville au style autocollants de valise. On saisit une ville et son logement, l'application liste les activités, musées, parcs, mosquées et restaurants autour, avec filtre restaurants halal, carte interactive, planning jour par jour à glisser-déposer et trajets à pied ou en transport entre chaque étape. Données OpenStreetMap en direct.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -352,6 +352,68 @@ button,input,select{font:inherit;color:inherit}
 </main>
 
 <style>
+/* ── iPhone ─────────────────────────────────────────────── */
+@media (max-width:480px){
+  /* 1. la barre d'onglets débordait de 16 px et décalait toute la page */
+  .navbar{padding:12px 14px 0;gap:10px}
+  .seg{max-width:100%;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .seg::-webkit-scrollbar{display:none}
+  .seg button{padding:9px 12px;font-size:13.5px;flex:0 0 auto}
+  .seg .pill{margin-left:5px;padding:1px 6px;font-size:11px}
+
+  /* 2. iOS zoome sur tout champ sous 16 px : on neutralise */
+  input,select,textarea{font-size:16px}
+
+  /* 3. marges et zone sûre */
+  .wrap{padding:14px max(14px,env(safe-area-inset-right)) 24px max(14px,env(safe-area-inset-left))}
+  .hero-in{padding:16px max(14px,env(safe-area-inset-right)) 34px max(14px,env(safe-area-inset-left))}
+  .foot{padding:6px 14px calc(34px + env(safe-area-inset-bottom))}
+
+  /* 4. cibles tactiles */
+  .b,.chip,.st,.mb{min-height:40px}
+  .ib{width:38px;height:38px}
+  .grip{width:38px;height:40px}
+
+  /* 5. les jours deux par ligne au lieu d'un par ligne */
+  .days{gap:8px}
+  .day{flex:1 1 calc(50% - 8px);min-width:0}
+
+  /* 6. le fil du planning prenait 48 px de marge sur 375 */
+  .trail{padding:18px 14px 8px 32px}
+  .trail::before{left:7px}
+  .stop{padding:11px 12px}
+  .stop .bead{left:-29px;top:14px;width:18px;height:18px;border-width:5px}
+  .leg .seg,.hop .seg{left:-22px}
+  .srow{gap:9px}
+  .sctl{margin-left:0;width:100%;justify-content:flex-end}
+
+  /* 7. le formulaire d'étape libre, en pleine largeur */
+  .freeform{padding:14px}
+  .freeform input{width:100%}
+
+  .card-h{padding:13px 14px}
+  .stickers,.knobs{padding-left:14px;padding-right:14px}
+  .row{padding:13px 14px}
+  .tally{padding:6px 14px 14px}
+  .tally div{flex:1 1 calc(50% - 10px);min-width:0}
+}
+
+/* la barre d'onglets suit le défilement sur mobile */
+@media (max-width:1040px){
+  .navbar{position:sticky;top:0;z-index:700;background:var(--paper);padding-bottom:10px}
+}
+
+/* une fois la ville chargée, le bandeau se replie pour laisser la place aux résultats */
+@media (max-width:760px){
+  body.has-city .word p{display:none}
+  body.has-city #chips{display:none}
+  body.has-city .word h1{font-size:27px}
+  body.has-city .word .tag{font-size:12px;padding:4px 10px}
+  body.has-city .hero-in{padding-top:14px;padding-bottom:28px}
+  body.has-city .say{margin-top:10px;font-size:13.5px}
+}
+</style>
+<style>
 .foot{max-width:1380px;margin:0 auto;padding:6px 20px 44px;color:var(--ink-soft);font-size:12.5px}
 .foot code{background:var(--surface);border-radius:5px;padding:1px 5px}
 </style>
@@ -421,6 +483,7 @@ const S = {
   city:null, stay:null, places:[], transit:[], hubs:[],
   on:new Set(Object.keys(CATS)), halal:false, veg:false, radius:2500,
   plan:{start:todayISO(), stops:[[],[],[]]}, day:0,
+  stayMiss:false,
   map:null, markers:{}, cluster:null, info:null, route:null, home:null, me:null,
   byId:new Map(), ring:null
 };
@@ -441,6 +504,7 @@ function fmtDist(m){
 }
 const walkMin = m => Math.max(1, Math.round(m*DETOUR/WALK_M_PER_MIN));
 const walkMinReal = m => Math.max(1, Math.round(m/WALK_M_PER_MIN));
+const de = n => /^[aeiouyàâéèêëîïôöùûüh]/i.test(String(n||"")) ? "d'"+n : "de "+n;
 const hasGeo = s => Number.isFinite(s && s.lat) && Number.isFinite(s && s.lon);
 function fmtMin(n){ return n<60 ? n+" min" : Math.floor(n/60)+" h "+String(n%60).padStart(2,"0"); }
 function dayDate(i){
@@ -560,15 +624,31 @@ async function loadTrip(cityQ, stayQ){
   showAlts(hits,pick,stayQ);
   S.city={name:pick.name||cityQ, lat:pick.lat, lon:pick.lon, viewport:pick.viewport};
 
-  S.stay=null;
+  S.stay=null; S.stayMiss=false;
   if(stayQ && stayQ.trim()){
     say("On localise ton logement…", true);
-    try{
-      const n=await geocode(`${stayQ}, ${S.city.name}`);
-      if(n.length) S.stay={name:(stayQ.trim()), lat:n[0].lat, lon:n[0].lon, display:n[0].display};
-    }catch(e){}
+    S.stay=await findStay(stayQ.trim(), S.city);
+    if(!S.stay) S.stayMiss=stayQ.trim();
   }
   await loadPlaces();
+}
+// Un hôtel est un établissement, pas une adresse : Places sait le trouver, le géocodeur non.
+async function findStay(q, city){
+  try{
+    const {Place}=await google_();
+    const {places}=await Place.searchByText({ textQuery:q, language:"fr",
+      fields:["id","displayName","location","formattedAddress"],
+      locationBias:{center:{lat:city.lat,lng:city.lon}, radius:30000}, maxResultCount:1 });
+    if(places&&places.length&&places[0].location){
+      const L=places[0].location;
+      return {name:places[0].displayName||q, lat:L.lat(), lon:L.lng(), display:places[0].formattedAddress||""};
+    }
+  }catch(e){}
+  try{
+    const r=await geocode(`${q}, ${city.name}`);
+    if(r.length) return {name:q, lat:r[0].lat, lon:r[0].lon, display:r[0].display};
+  }catch(e){}
+  return null;
 }
 function noKey(){
   say(`Il manque la clé Google. Ouvre <code>index.html</code>, cherche
@@ -607,8 +687,8 @@ async function loadPlaces(){
       ...keys.map(k=>nearby(CATS[k].types,origin,r)),
       byText("restaurant halal",origin,Math.max(r,5000)),
       nearby(TRANSIT_TYPES,origin,Math.min(r,4000),"distance"),
-      byText("aéroport",c,60000),
-      byText("gare",c,25000)
+      nearby(["international_airport","airport"],c,50000,"distance"),
+      nearby(["train_station"],c,20000,"distance")
     ]);
   }catch(e){ return gfail(e); }
 
@@ -646,12 +726,14 @@ async function loadPlaces(){
   S.places=places; S.byId=new Map(places.map(p=>[p.id,p]));
 
   loadPlan();
+  document.body.classList.toggle("has-city", places.length>0);
   const nh=places.filter(p=>p.halal).length;
   if(!places.length)
     say(`Google n'a rien renvoyé autour de ce point. Élargis le rayon, ou vérifie que
       <b>Places API (New)</b> est activée sur ton projet.`, false);
   else
-    say(`<b>${places.length} lieux</b> autour ${S.stay?`de <b>${esc(S.stay.name)}</b>`:`du centre de <b>${esc(S.city.name)}</b>`}${nh?`, dont <b>${nh}</b> adresse${nh>1?"s":""} halal`:""}.`, false);
+    say(`<b>${places.length} lieux</b> autour ${S.stay?`de <b>${esc(S.stay.name)}</b>`:`du centre ${de(esc(S.city.name))}`}${nh?`, dont <b>${nh}</b> adresse${nh>1?"s":""} halal`:""}.`
+      + (S.stayMiss?` <b>Logement « ${esc(S.stayMiss)} » introuvable</b> : les distances partent du centre-ville. Essaie l'adresse postale.`:""), false);
   renderAll(); initMap();
 }
 
