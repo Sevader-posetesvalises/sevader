@@ -62,7 +62,10 @@ button,input,select{font:inherit;color:inherit}
 .word h1{font-family:var(--display);font-weight:700;font-size:clamp(32px,5.2vw,50px);line-height:1}
 .word .tag{background:var(--sun);color:#2A1F00;border-radius:999px;padding:5px 13px;font-size:13px;font-weight:700;transform:rotate(-3deg)}
 .word p{margin:0;flex-basis:100%;color:#BCB4EE;font-size:14.5px;max-width:52ch}
-.ticket{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) auto;gap:11px;margin-top:20px;align-items:end}
+.ticket{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr) minmax(0,1fr) auto;gap:11px;margin-top:20px;align-items:end}
+.dd{display:flex;align-items:center;gap:7px;min-width:0}
+.dd input{flex:1 1 0;min-width:0;text-align:center}
+.dd span{color:#C9C2F5;font-weight:700;flex:none}
 .fld{display:flex;flex-direction:column;gap:6px;min-width:0}
 .fld label{font-size:13px;font-weight:600;color:#C9C2F5}
 .fld label em{font-style:normal;font-weight:400;opacity:.78}
@@ -81,7 +84,7 @@ button,input,select{font:inherit;color:inherit}
 .alts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center;font-size:13px;color:#C9C2F5}
 .alts button{background:rgba(255,255,255,.08);border:2px dashed rgba(255,255,255,.3);color:var(--deep-ink);border-radius:12px;padding:7px 12px;font-size:13px;cursor:pointer;text-align:left}
 .alts button:hover{background:rgba(255,255,255,.18)}
-@media (max-width:820px){.ticket{grid-template-columns:1fr}.big{width:100%}}
+@media (max-width:980px){.ticket{grid-template-columns:1fr}.big{width:100%}}
 </style>
 <header class="hero">
   <svg class="arc" viewBox="0 0 400 200" fill="none" aria-hidden="true">
@@ -97,6 +100,10 @@ button,input,select{font:inherit;color:inherit}
         <input id="f-city" placeholder="Amsterdam, Séville, Istanbul…" autocomplete="off" required></div>
       <div class="fld"><label for="f-stay">Où est-ce que vous logez ? <em>— tout se classe autour</em></label>
         <input id="f-stay" placeholder="Hôtel, Airbnb, adresse, quartier…" autocomplete="off"></div>
+      <div class="fld"><label for="f-from">Ton séjour <em>— arrivée et départ</em></label>
+        <div class="dd"><input type="date" id="f-from" aria-label="Arrivée">
+          <span aria-hidden="true">→</span>
+          <input type="date" id="f-to" aria-label="Départ"></div></div>
       <button class="big" type="submit" id="f-go">On y va</button>
     </form>
     <p class="say" id="status">Sans logement, on part du centre-ville.</p>
@@ -190,6 +197,16 @@ button,input,select{font:inherit;color:inherit}
 .b.on{background:var(--mint);border-color:var(--mint);color:#fff;box-shadow:0 3px 0 #0A8C68}
 @keyframes pop{0%{transform:scale(1)}45%{transform:scale(1.16) rotate(-4deg)}100%{transform:scale(1)}}
 .b.stamp{animation:pop .4s ease-out}
+.daypick{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
+.dp{background:var(--surface);border:2px solid var(--action);color:var(--action);border-radius:999px;
+  padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer;min-height:38px;
+  box-shadow:0 2px 0 var(--rule-2);transition:transform .09s}
+.dp:hover{background:color-mix(in srgb,var(--action) 16%,transparent);transform:translateY(-1px)}
+.dp:active{transform:translateY(2px);box-shadow:none}
+.dp small{font-weight:700;font-size:11px;margin-left:6px;padding:1px 6px;border-radius:999px;
+  background:color-mix(in srgb,var(--action) 22%,transparent)}
+.dp.x{border-color:var(--rule);color:var(--ink-soft);box-shadow:0 2px 0 var(--rule)}
+.pop .dps{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
 .blank{padding:46px 26px;text-align:center;color:var(--ink-soft)}
 .blank h3{font-size:21px;color:var(--ink);margin-bottom:8px}
 .blank p{margin:0 auto;max-width:46ch}
@@ -294,7 +311,7 @@ button,input,select{font:inherit;color:inherit}
     <div class="ph">
       <div class="fld"><label for="p-start">Premier jour</label><input type="date" id="p-start"></div>
       <div class="fld"><label for="p-days">Combien de jours</label>
-        <select id="p-days"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></div>
+        <select id="p-days"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option></select></div>
     </div>
     <div class="days" id="days"></div>
     <form class="freeform" id="free-form">
@@ -448,7 +465,8 @@ const MON_SEJOUR = {
     [ {nom:"Promenade en bateau de luxe", cat:"perso"} ],
     [ {nom:"Journée à Rotterdam", cat:"perso", lat:51.9225, lon:4.4792} ],
     [ {nom:"Fabrique des Lumières", heure:"11:00", cat:"musee", lat:52.3866, lon:4.8720},
-      {nom:"Musée Van Gogh",        heure:"14:00", cat:"musee", lat:52.3584, lon:4.8811} ]
+      {nom:"Musée Van Gogh",        heure:"14:00", cat:"musee", lat:52.3584, lon:4.8811} ],
+    [], [], []
   ]
 };
 
@@ -801,7 +819,7 @@ function renderStickers(){
 }
 const stars = r => r ? "★".repeat(Math.round(r))+"☆".repeat(5-Math.round(r)) : "";
 function rowHTML(p){
-  const inPlan=S.plan.stops.some(d=>d.some(s=>s.id===p.id));
+  const inDay=S.plan.stops.findIndex(d=>d.some(s=>s.id===p.id));
   const f=[`<span class="hi num">${fmtDist(p.d)}</span>`,`<span class="num">${walkMin(p.d)} min à pied</span>`];
   if(p.rating) f.push(`<span class="num" title="${p.votes} avis">${p.rating.toLocaleString("fr-FR",{minimumFractionDigits:1,maximumFractionDigits:1})} ★ (${p.votes.toLocaleString("fr-FR")})</span>`);
   if(p.kind) f.push(`<span>${esc(p.kind)}</span>`);
@@ -815,8 +833,10 @@ function rowHTML(p){
       <p class="facts">${f.join("")}</p>
       ${t.length?`<div class="tags">${t.join("")}</div>`:""}</div>
     <div class="racts">
-      <button class="b ${inPlan?"on":"go"}" data-act="add">${inPlan?"Ajouté":"Jour "+(S.day+1)}</button>
+      ${inDay>-1 ? `<button class="b on" data-act="goto" data-day="${inDay}">Ajouté J${inDay+1}</button>`
+                 : `<button class="b go" data-act="pick">Ajouter</button>`}
       <button class="b" data-act="show">Sur la carte</button>
+      <div class="daypick" hidden></div>
     </div></li>`;
 }
 function renderRows(){
@@ -834,15 +854,30 @@ function renderRows(){
   }
   el.innerHTML=list.map(rowHTML).join("");
 }
+function dayChips(id){
+  return S.plan.stops.map((d,i)=>`<button class="dp" data-day="${i}">J${i+1}${d.length?`<small>${d.length}</small>`:""}</button>`).join("")
+       + `<button class="dp x" data-cancel>✕</button>`;
+}
 $("#rows").addEventListener("click",e=>{
+  const chip=e.target.closest(".daypick button");
+  if(chip){
+    const li=chip.closest(".row"), p=S.byId.get(li.dataset.id);
+    if(chip.hasAttribute("data-cancel")){ li.querySelector(".daypick").hidden=true; return; }
+    if(p) addStopTo(p, +chip.dataset.day);
+    return;
+  }
   const btn=e.target.closest("button[data-act]"); if(!btn) return;
   const li=btn.closest(".row"), p=S.byId.get(li.dataset.id); if(!p) return;
-  if(btn.dataset.act==="add"){
-    addStop(p);
-    const nb=$(`#rows .row[data-id="${CSS.escape(p.id)}"] .b`);
-    if(nb){ nb.classList.add("stamp"); setTimeout(()=>nb.classList.remove("stamp"),420); }
+  const act=btn.dataset.act;
+  if(act==="pick"){
+    $$("#rows .daypick").forEach(x=>x.hidden=true);
+    const box=li.querySelector(".daypick");
+    box.innerHTML=dayChips(p.id); box.hidden=false;
+  }else if(act==="goto"){
+    S.day=+btn.dataset.day; setView("plan"); renderPlan(); renderRows(); drawRoute();
   }else{ setView("discover"); focusPlace(p); }
 });
+
 let lastHover=null;
 $("#rows").addEventListener("pointerover",e=>{
   const li=e.target.closest(".row"); if(!li||li.dataset.id===lastHover) return;
@@ -879,8 +914,8 @@ function popHTML(p){
     ${p.halal?'<br><span class="tg halal">Halal</span>':""}
     <br>${fmtDist(p.d)}, ${walkMin(p.d)} min à pied${p.stop?`<br>Arrêt ${esc(p.stop.name)} à ${fmtDist(p.stop.d)}`:""}
     ${p.addr?`<br>${esc(p.addr)}`:""}</p>
-    <button class="b go" data-pop="${esc(p.id)}">Ajouter au jour ${S.day+1}</button>
-    <a class="b" style="display:inline-block;margin-left:6px;text-decoration:none" target="_blank" rel="noopener" href="${p.url||g}">Google Maps</a>
+    <div class="dps">${S.plan.stops.map((d,i)=>`<button class="dp" data-pop="${esc(p.id)}" data-day="${i}">J${i+1}</button>`).join("")}</div>
+    <a class="b" style="display:inline-block;margin-top:7px;text-decoration:none" target="_blank" rel="noopener" href="${p.url||g}">Google Maps</a>
     </div>`;
 }
 function drawMarkers(){
@@ -939,7 +974,7 @@ function litRow(id){
 }
 document.addEventListener("click",e=>{
   const b=e.target.closest("button[data-pop]"); if(!b) return;
-  const p=S.byId.get(b.dataset.pop); if(p) addStop(p);
+  const p=S.byId.get(b.dataset.pop); if(p) addStopTo(p, +(b.dataset.day??S.day));
 });
 function drawRoute(){
   if(!S.map||!GM) return;
@@ -996,6 +1031,31 @@ function loadPlan(){
   S.day=Math.min(S.day,S.plan.stops.length-1);
   $("#p-start").value=S.plan.start;
   $("#p-days").value=String(S.plan.stops.length);
+  syncToHeader();
+}
+function daysBetween(a,b){
+  const A=new Date(a+"T12:00:00"), B=new Date(b+"T12:00:00");
+  if(isNaN(A)||isNaN(B)) return null;
+  return Math.round((B-A)/86400000)+1;
+}
+function syncToHeader(){
+  const f=$("#f-from"), t=$("#f-to"); if(!f||!t) return;
+  f.value=S.plan.start;
+  const d=new Date(S.plan.start+"T12:00:00");
+  if(!isNaN(d)){ d.setDate(d.getDate()+S.plan.stops.length-1);
+    d.setMinutes(d.getMinutes()-d.getTimezoneOffset());
+    t.value=d.toISOString().slice(0,10); }
+}
+function syncFromHeader(){
+  const f=$("#f-from").value, t=$("#f-to").value;
+  if(!f) return;
+  S.plan.start=f;
+  let n=t?daysBetween(f,t):S.plan.stops.length;
+  if(!n||n<1) n=1; if(n>14) n=14;
+  $("#p-start").value=f;
+  resizeDays(n);
+  $("#p-days").value=String(S.plan.stops.length);
+  syncToHeader(); renderRows();
 }
 function resizeDays(n){
   const s=S.plan.stops;
@@ -1004,9 +1064,11 @@ function resizeDays(n){
   S.day=Math.min(S.day,n-1);
   savePlan(); renderPlan(); renderHere();
 }
-function addStop(p){
-  const d=S.plan.stops[S.day];
-  if(d.some(s=>s.id===p.id)){ setView("plan"); return; }
+function addStop(p){ return addStopTo(p,S.day); }
+function addStopTo(p,day){
+  if(day<0||day>=S.plan.stops.length) day=S.day;
+  const d=S.plan.stops[day];
+  if(S.plan.stops.some(x=>x.some(s=>s.id===p.id))){ setView("plan"); return; }
   d.push({id:p.id,name:p.name,cat:p.cat,lat:p.lat,lon:p.lon,halal:p.halal,time:"",
     stop:p.stop?{name:p.stop.name,d:Math.round(p.stop.d),kind:p.stop.kind}:null});
   savePlan(); renderRows(); renderPlan(); renderHere(); drawRoute();
@@ -1231,8 +1293,8 @@ $("#trip-form").addEventListener("submit",e=>{
 $("#k-halal").addEventListener("change",e=>{S.halal=e.target.checked; renderRows(); drawMarkers(); renderHere();});
 $("#k-veg").addEventListener("change",e=>{S.veg=e.target.checked; renderRows(); drawMarkers(); renderHere();});
 $("#k-rng").addEventListener("change",e=>{S.radius=+e.target.value; if(S.city) loadPlaces();});
-$("#p-start").addEventListener("change",e=>{S.plan.start=e.target.value||todayISO(); savePlan(); renderPlan();});
-$("#p-days").addEventListener("change",e=>resizeDays(+e.target.value));
+$("#p-start").addEventListener("change",e=>{S.plan.start=e.target.value||todayISO(); savePlan(); renderPlan(); syncToHeader(); renderRows();});
+$("#p-days").addEventListener("change",e=>{resizeDays(+e.target.value); syncToHeader(); renderRows();});
 $("#p-auto").addEventListener("click",autoDay);
 $("#p-clear").addEventListener("click",()=>{S.plan.stops[S.day]=[]; savePlan(); renderPlan(); renderRows(); renderHere(); drawRoute();});
 $("#free-form").addEventListener("submit",async e=>{
@@ -1266,6 +1328,9 @@ $$("#chips .chip").forEach(b=>b.addEventListener("click",()=>{
 
 /* ── Démarrage ────────────────────────────────────────────── */
 $("#p-start").value=S.plan.start;
+syncToHeader();
+$("#f-from").addEventListener("change",syncFromHeader);
+$("#f-to").addEventListener("change",syncFromHeader);
 renderAll();
 addEventListener("load",moveGlide);
 if(KEY_OK) bootGoogle(); else noKey();
