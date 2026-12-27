@@ -15,7 +15,7 @@
 :root{
   --paper:#F4F2FF; --surface:#FFFFFF; --surface-2:#F8F7FF;
   --ink:#1C1A3A; --ink-soft:#6B6A8F; --rule:#E3DEF9; --rule-2:#CFC7F0;
-  --deep:#271F5C; --deep-2:#3A2E86; --deep-ink:#EFEBFF;
+  --deep:#271F5C; --deep-2:#3A2E86; --deep-ink:#EFEBFF; --action:#4A3BA8;
   --pop:#F2385A; --sun:#FFC43D; --mint:#12B886;
   --mon:#E8743B; --mus:#8B5CF6; --nat:#12B886; --fam:#3B9DF8; --sho:#F0439A; --cul:#0CA6A6; --res:#F5A524; --per:#5B6CF0;
   --display:"Fredoka","Trebuchet MS",system-ui,sans-serif;
@@ -25,7 +25,7 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --paper:#15123099; --paper:#141230; --surface:#1E1A45; --surface-2:#191539;
   --ink:#F0EDFF; --ink-soft:#A9A4D4; --rule:#2E2866; --rule-2:#3B3480;
-  --deep:#0F0C28; --deep-2:#231C57; --deep-ink:#F0EDFF;
+  --deep:#0F0C28; --deep-2:#231C57; --deep-ink:#F0EDFF; --action:#A9B6FF;
   --pop:#FF5C7C; --sun:#FFD166; --mint:#2FD3A5;
   --mon:#FF9456; --mus:#A78BFA; --nat:#2FD3A5; --fam:#5FB4FF; --sho:#FF6BB3; --cul:#2BC4C4; --res:#FFBC4D; --per:#8E9BFF;
   color-scheme:dark;
@@ -33,7 +33,7 @@
 :root[data-theme="dark"]{
   --paper:#141230; --surface:#1E1A45; --surface-2:#191539;
   --ink:#F0EDFF; --ink-soft:#A9A4D4; --rule:#2E2866; --rule-2:#3B3480;
-  --deep:#0F0C28; --deep-2:#231C57; --deep-ink:#F0EDFF;
+  --deep:#0F0C28; --deep-2:#231C57; --deep-ink:#F0EDFF; --action:#A9B6FF;
   --pop:#FF5C7C; --sun:#FFD166; --mint:#2FD3A5;
   --mon:#FF9456; --mus:#A78BFA; --nat:#2FD3A5; --fam:#5FB4FF; --sho:#FF6BB3; --cul:#2BC4C4; --res:#FFBC4D; --per:#8E9BFF;
   color-scheme:dark;
@@ -185,7 +185,8 @@ button,input,select{font:inherit;color:inherit}
   cursor:pointer;white-space:nowrap;box-shadow:0 3px 0 var(--rule);transition:transform .09s,box-shadow .09s,background .15s}
 .b:hover{background:var(--surface-2);transform:translateY(-1px);box-shadow:0 4px 0 var(--rule)}
 .b:active{transform:translateY(2px);box-shadow:0 1px 0 var(--rule)}
-.b.go{border-color:var(--deep-2);color:var(--deep-2);box-shadow:0 3px 0 var(--rule-2)}
+.b.go{border-color:var(--action);color:var(--action);background:color-mix(in srgb,var(--action) 13%,transparent);box-shadow:0 3px 0 var(--rule-2)}
+.b.go:hover{background:color-mix(in srgb,var(--action) 22%,transparent)}
 .b.on{background:var(--mint);border-color:var(--mint);color:#fff;box-shadow:0 3px 0 #0A8C68}
 @keyframes pop{0%{transform:scale(1)}45%{transform:scale(1.16) rotate(-4deg)}100%{transform:scale(1)}}
 .b.stamp{animation:pop .4s ease-out}
@@ -242,8 +243,10 @@ button,input,select{font:inherit;color:inherit}
 <!-- ───────── Planning ───────── -->
 <style>
 .ph{display:flex;gap:13px;flex-wrap:wrap;align-items:end;padding:15px 17px;border-bottom:2px solid var(--rule)}
+.ph .fld{min-width:0;flex:1 1 150px;max-width:230px}
 .ph .fld label{color:var(--ink-soft);font-size:13px;font-weight:600}
-.ph input,.ph select{background:var(--surface);border:2px solid var(--rule);border-radius:12px;padding:9px 11px;font-weight:600}
+.ph input,.ph select{background:var(--surface);border:2px solid var(--rule);border-radius:12px;padding:9px 11px;
+  font-weight:600;width:100%;max-width:100%;box-sizing:border-box}
 .days{display:flex;gap:9px;flex-wrap:wrap;padding:15px 17px;border-bottom:2px solid var(--rule)}
 .day{background:var(--surface-2);border:2px solid var(--rule);border-radius:14px;padding:9px 15px;cursor:pointer;text-align:left;
   font-weight:700;box-shadow:0 3px 0 var(--rule);transition:transform .11s,box-shadow .11s}
@@ -277,9 +280,7 @@ button,input,select{font:inherit;color:inherit}
 .hop .mode{background:var(--surface-2);border:2px solid var(--rule);border-radius:999px;padding:2px 11px;font-weight:700;font-size:12.5px;color:var(--ink)}
 .hop .mode.walk{border-color:var(--nat);color:var(--nat)}
 .hop .mode.ride{border-color:var(--fam);color:var(--fam)}
-.hop a{color:var(--deep-2);font-weight:600}
-:root[data-theme="dark"] .hop a{color:var(--fam)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hop a{color:var(--fam)}}
+.hop a{color:var(--action);font-weight:600}
 .tally{display:flex;gap:10px;flex-wrap:wrap;padding:6px 17px 17px}
 .tally div{background:var(--surface-2);border:2px solid var(--rule);border-radius:14px;padding:9px 15px;min-width:118px}
 .tally b{display:block;font-family:var(--display);font-size:23px;line-height:1.15;font-variant-numeric:tabular-nums}
@@ -322,9 +323,7 @@ button,input,select{font:inherit;color:inherit}
 .hub .code.r{background:var(--mus)}
 .hub h4{font-family:var(--body);font-size:15px;font-weight:700}
 .hub p{margin:2px 0 0;font-size:13px;color:var(--ink-soft)}
-.hub a{font-size:13px;font-weight:600;color:var(--deep-2)}
-:root[data-theme="dark"] .hub a{color:var(--fam)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hub a{color:var(--fam)}}
+.hub a{font-size:13px;font-weight:600;color:var(--action)}
 .tri{display:flex;gap:10px;flex-wrap:wrap;padding:15px 17px}
 .tri div{flex:1 1 104px;background:var(--surface-2);border:2px solid var(--rule);border-radius:14px;padding:11px 14px}
 .tri b{display:block;font-family:var(--display);font-size:25px;line-height:1.1;font-variant-numeric:tabular-nums}
@@ -387,9 +386,12 @@ button,input,select{font:inherit;color:inherit}
   .srow{gap:9px}
   .sctl{margin-left:0;width:100%;justify-content:flex-end}
 
-  /* 7. le formulaire d'étape libre, en pleine largeur */
+  /* 7. les formulaires en pleine largeur, un champ par ligne */
   .freeform{padding:14px}
   .freeform input{width:100%}
+  .ph{padding:14px;gap:12px}
+  .ph .fld{flex:1 1 100%;min-width:0;max-width:none}
+  .ph input,.ph select{width:100%}
 
   .card-h{padding:13px 14px}
   .stickers,.knobs{padding-left:14px;padding-right:14px}
